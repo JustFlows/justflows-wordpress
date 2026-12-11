@@ -31,7 +31,7 @@ The plugin makes no outbound requests. The .zip is built in a folder with an ung
 = Limits =
 
 * Page-builder layouts (Elementor, Divi, WPBakery) and plugin settings are not exported.
-* Classic themes have no exportable layout: their colours, fonts, logo and menus come across, and the header and footer are rebuilt in Justflows.
+* Classic themes keep their layout in PHP templates and their styling in CSS files: only the colours and fonts they store as settings, the logo and the menus come across, and the header and footer are rebuilt in Justflows.
 * The server needs PHP's zip support (ZipArchive).
 
 == Changelog ==

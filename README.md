@@ -1,46 +1,96 @@
-# Justflows Export (WordPress plugin)
+# Justflows Export
 
-A WordPress plugin that builds one `.zip` for the Justflows WordPress importer:
-the standard WXR export plus `site.json` (theme styles, menus with their
-locations, header, footer, reading and site settings), the theme's fonts and
-images, the logo and site icon, and optionally the uploads folder.
+A WordPress plugin that exports your site as one `.zip` for the
+[Justflows](https://justflows.com) WordPress importer.
 
-The importer and the package format (`site.json` version 1) are documented in
-Justflows CE: `docs/IMPORT-WORDPRESS.md`, section "Justflows Export plugin".
-Any change to `site.json` must stay readable by that importer: add fields
-freely, but bump `JUSTFLOWS_EXPORT_SCHEMA` (and the importer) for anything it
-would read differently.
+The standard WordPress export only holds your content. Justflows Export adds
+what makes up the look of your site, so Justflows can rebuild it:
 
-Licensed GPLv2 or later, like WordPress (see `LICENSE` and `readme.txt`).
+- All posts, pages and media references, in the standard WordPress export format.
+- Site title, tagline, logo, site icon, front page and blog page.
+- Menus, with the places they appear (classic menu locations, and the
+  navigation blocks in a block theme's header and footer).
+- The theme's colour palette, fonts with their font files, font sizes,
+  spacing, content width and global styles.
+- For block themes: the header and footer.
+- Images and fonts from the theme folder that your content or theme uses.
+- Optionally, the whole uploads folder, so the old site does not need to stay
+  online during the import.
 
-## Layout
+## Requirements
+
+- WordPress 6.2 or later
+- PHP 7.4 or later, with the zip extension (ZipArchive)
+- An administrator account
+
+## Install
+
+1. Build the plugin `.zip`:
+
+   ```sh
+   bin/package.sh
+   ```
+
+   This writes `build/justflows-export.zip`, with the plugin in the
+   `justflows-export/` folder WordPress expects. GitHub's **Download ZIP**
+   button does not work as a plugin upload: its folder name is different and
+   it includes development files.
+
+2. In WordPress, go to **Plugins → Add New Plugin → Upload Plugin**, choose
+   `justflows-export.zip`, and activate **Justflows Export**.
+
+## Usage
+
+1. In WordPress, go to **Tools → Export to Justflows**.
+2. Choose whether to include the uploads folder, click **Build export**, and
+   then **Download export**. Large sites are built in short steps, so slow
+   hosts do not time out.
+3. In Justflows, open **Settings → Tools → Import from WordPress** and choose
+   the `.zip`. Click **Preview** to see what will be imported, and turn on
+   **Import design** to apply your theme's colours, fonts, header and footer.
+
+## What does not come across
+
+- **Classic themes** keep their layout in PHP templates and their styling in
+  CSS files. Only the colours and fonts they store as settings, the logo and
+  the menus come across; the header, footer and page layouts are rebuilt in
+  Justflows.
+- **Page builders** such as Elementor, Divi and WPBakery: their layouts are
+  kept as HTML and listed in the import report, so you can rebuild them.
+- **Plugin data and settings**, such as forms, shop products and SEO settings.
+
+## Privacy
+
+The plugin makes no outbound requests. The export is built in a folder with an
+unguessable name that refuses web access. Only administrators can build or
+download it, and it is deleted after the download, after one day, or when the
+plugin is deactivated. Passwords, plugin settings and database credentials are
+never included.
+
+## Development
 
 | File | What it does |
 | --- | --- |
 | `justflows-export.php` | Plugin header, constants, bootstrap |
 | `includes/class-justflows-export-site-data.php` | Builds `site.json` and the list of files to pack |
 | `includes/class-justflows-export-package.php` | Step-by-step zip builder, download, clean-up |
-| `includes/class-justflows-export-admin.php` | Tools → Export to Justflows |
-| `assets/admin.js` | Runs the steps and shows progress |
+| `includes/class-justflows-export-admin.php` | **Tools → Export to Justflows** |
+| `assets/admin.js` | Runs the build steps and shows progress |
 | `uninstall.php` | Removes any export left on the server |
 
-## Packaging
+There is no build step and there are no dependencies. Check the PHP files with:
 
 ```sh
-bin/package.sh            # writes build/justflows-export.zip
-bin/package.sh /tmp       # or into another folder
+docker run --rm -v "$PWD":/p -w /p php:8.3-cli sh -c 'for f in *.php includes/*.php; do php -l "$f"; done'
 ```
 
-The plugin sits in a `justflows-export/` folder inside the zip, so it installs
-as `justflows-export/justflows-export.php`.
+To try changes, run WordPress in Docker with this folder mounted as
+`wp-content/plugins/justflows-export`.
 
-## Testing
+`site.json` (format version 1) is read by the Justflows importer. New fields
+can be added freely; a change the importer would read differently needs a new
+`JUSTFLOWS_EXPORT_SCHEMA` version and a matching importer update.
 
-Check the PHP with `php -l` on each file (or
-`docker run --rm -v "$PWD":/p -w /p php:8.3-cli sh -c 'for f in *.php includes/*.php; do php -l "$f"; done'`).
+## License
 
-To try it, run WordPress in Docker, mount this folder as
-`wp-content/plugins/justflows-export`, and build an export under
-**Tools → Export to Justflows**. Justflows CE keeps `site.json` fixtures made
-by this plugin (`apps/server/tests/fixtures/wordpress/site-export/`); refresh
-them when the output changes, so the importer's tests follow.
+GPLv2 or later, like WordPress. See [LICENSE](LICENSE).
