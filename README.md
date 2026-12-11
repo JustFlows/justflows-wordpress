@@ -25,19 +25,16 @@ what makes up the look of your site, so Justflows can rebuild it:
 
 ## Install
 
-1. Build the plugin `.zip`:
-
-   ```sh
-   bin/package.sh
-   ```
-
-   This writes `build/justflows-export.zip`, with the plugin in the
-   `justflows-export/` folder WordPress expects. GitHub's **Download ZIP**
-   button does not work as a plugin upload: its folder name is different and
-   it includes development files.
-
+1. Download `justflows-export.zip` from the latest
+   [release](https://github.com/JustFlows/justflows-wordpress/releases/latest).
+   Use that file, not GitHub's **Download ZIP** button: that one has a
+   different folder name and includes development files.
 2. In WordPress, go to **Plugins → Add New Plugin → Upload Plugin**, choose
    `justflows-export.zip`, and activate **Justflows Export**.
+
+To build the zip from source instead, run `bin/package.sh`. It writes
+`build/justflows-export.zip`, with the plugin in the `justflows-export/`
+folder WordPress expects.
 
 ## Usage
 
